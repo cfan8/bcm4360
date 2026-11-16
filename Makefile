@@ -68,6 +68,16 @@ clean-files := lib/wlc_hybrid_open.o
 # fatal since Linux 6.15, so it is skipped for the final link of the module,
 # the same way distributions package this core (e.g. Arch's broadcom-wl-dkms).
 bcm4360.o: override objtool-enabled =
+
+# Without objtool nothing records the "jmp __x86_return_thunk" that the
+# compiler emits for every return on x86-64, so the kernel never patches these
+# jumps when it loads the module: each return of our C code then runs into
+# __warn_thunk ("Unpatched return thunk in use"), an exception per return. The
+# receive path spent most of its time there (softirq at 90-98 %, 25-50 Mbit/s).
+# Plain returns instead, as Broadcom's core itself has.
+ifeq ($(CONFIG_X86_64),y)
+ccflags-y += $(call cc-option,-mfunction-return=keep)
+endif
 endif
 
 else

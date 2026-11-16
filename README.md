@@ -225,6 +225,7 @@ and take effect after a reboot.
 | Parameter | Default | What it does |
 |---|---|---|
 | `prefer_5ghz` | 15 | Bonus in dB for 5 GHz access points when joining; 0 picks by signal only. Can also be changed at runtime in `/sys/module/bcm4360/parameters/`. |
+| `amsdu_guard` | 1 | Drops received A-MSDUs with missing receive buffers, which Broadcom's code joins from buffers of different frames (the cause of links that stay associated and receive nothing). `amsdu_broken_chains` in `/sys/module/bcm4360/parameters/` counts them. |
 | `open_phy`, `open_mac`, `open_dma`, `open_pmu`, `open_si`, `open_srom`, `open_nvram`, `open_clm`, `open_chan`, `open_ppr`, `open_rate`, `open_stf`, `open_stf_policy`, `open_cca`, `open_iovar`, `open_access`, `open_utils` | 1 | One switch per open layer; 0 runs Broadcom's code for that layer. `modinfo bcm4360` describes each. |
 
 `bcm4360_open` (`options bcm4360_open ...`):
@@ -239,8 +240,8 @@ and take effect after a reboot.
 
 ## Known limitations
 
-- **`bcm4360` links Broadcom's 2015 core.** The kernel logs one `Unpatched
-  return thunk` warning per boot for it, as for the stock `wl`.
+- **`bcm4360` links Broadcom's 2015 core**, which predates the kernel's
+  return thunks; `bcm4360` is built with plain returns as well.
   `bcm4360_open` doesn't link it.
 - **Client mode only** (and ad‑hoc/IBSS): no access point, monitor mode or
   Wi‑Fi Direct.
